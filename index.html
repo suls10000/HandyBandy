@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocCrop — Recorte automático de documentos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="2" y="2" width="24" height="24" rx="4" stroke="#4F6EF7" stroke-width="2"/>
+        <path d="M6 6L11 6M6 6L6 11" stroke="#4F6EF7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 6L17 6M22 6L22 11" stroke="#4F6EF7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M6 22L11 22M6 22L6 17" stroke="#4F6EF7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 22L17 22M22 22L22 17" stroke="#4F6EF7" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>DocCrop</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#modes">Modos</a>
+      <a href="#how">Cómo funciona</a>
+      <a href="https://github.com/TU_USUARIO/doccrop" target="_blank" class="btn-github">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Recorte automático</p>
+        <h1>Recorta documentos con<br/><span class="accent">precisión exacta</span></h1>
+        <p class="subtitle">Detecta y recorta cédulas, pasaportes, carnets y documentos automáticamente. Sin registros, todo en tu navegador.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">Comenzar ahora</button>
+          <a href="#how" class="btn-secondary">Ver cómo funciona</a>
+        </div>
+        <div class="trust-badges">
+          <span>🔒 Privado — no sube datos</span>
+          <span>⚡ Procesamiento local</span>
+          <span>📁 Múltiples formatos</span>
+        </div>
+      </div>
+      <div class="hero-preview">
+        <div class="preview-card">
+          <div class="preview-before">
+            <div class="doc-outline"></div>
+            <p class="preview-label">Imagen original</p>
+          </div>
+          <div class="arrow-right">→</div>
+          <div class="preview-after">
+            <div class="doc-crop"></div>
+            <p class="preview-label">Resultado recortado</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Section -->
+    <section id="app" class="app-section">
+      <div class="app-header">
+        <h2>Herramienta de recorte</h2>
+        <p>Sube tu imagen o toma una foto directamente</p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="mode-tabs" id="modes">
+        <button class="tab active" data-mode="auto" onclick="switchMode('auto', this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          Auto — Detección inteligente
+        </button>
+        <button class="tab" data-mode="manual" onclick="switchMode('manual', this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Manual — Recorte libre
+        </button>
+        <button class="tab" data-mode="preset" onclick="switchMode('preset', this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 8h4M7 12h8M7 16h6"/></svg>
+          Presets — Documentos estándar
+        </button>
+      </div>
+
+      <!-- Preset Selector (hidden by default) -->
+      <div id="preset-panel" class="preset-panel hidden">
+        <p class="preset-label">Selecciona el tipo de documento:</p>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="cedula" onclick="selectPreset(this, 'cedula')">
+            <span class="preset-icon">🪪</span>
+            <span>Cédula / DNI</span>
+            <span class="preset-ratio">85.6 × 54mm</span>
+          </button>
+          <button class="preset-btn" data-preset="pasaporte" onclick="selectPreset(this, 'pasaporte')">
+            <span class="preset-icon">📘</span>
+            <span>Pasaporte</span>
+            <span class="preset-ratio">125 × 88mm</span>
+          </button>
+          <button class="preset-btn" data-preset="carnet" onclick="selectPreset(this, 'carnet')">
+            <span class="preset-icon">🎓</span>
+            <span>Carnet estudiantil</span>
+            <span class="preset-ratio">85.6 × 54mm</span>
+          </button>
+          <button class="preset-btn" data-preset="licencia" onclick="selectPreset(this, 'licencia')">
+            <span class="preset-icon">🚗</span>
+            <span>Licencia de conducir</span>
+            <span class="preset-ratio">85.6 × 54mm</span>
+          </button>
+          <button class="preset-btn" data-preset="a4" onclick="selectPreset(this, 'a4')">
+            <span class="preset-icon">📄</span>
+            <span>Documento A4</span>
+            <span class="preset-ratio">210 × 297mm</span>
+          </button>
+          <button class="preset-btn" data-preset="custom" onclick="selectPreset(this, 'custom')">
+            <span class="preset-icon">✏️</span>
+            <span>Personalizado</span>
+            <span class="preset-ratio">Definir tamaño</span>
+          </button>
+        </div>
+        <div id="custom-size" class="custom-size hidden">
+          <label>Ancho (px): <input type="number" id="custom-w" value="800" min="50" max="4000"/></label>
+          <label>Alto (px): <input type="number" id="custom-h" value="600" min="50" max="4000"/></label>
+        </div>
+      </div>
+
+      <!-- Upload Area -->
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept="image/*" multiple hidden onchange="handleFiles(this.files)"/>
+        <div class="upload-inner" id="upload-inner" onclick="document.getElementById('file-input').click()">
+          <div class="upload-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4F6EF7" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <p class="upload-title">Arrastra tus imágenes aquí</p>
+          <p class="upload-sub">o haz clic para seleccionar — JPG, PNG, WEBP hasta 20MB</p>
+          <button class="btn-upload" onclick="event.stopPropagation(); document.getElementById('file-input').click()">Seleccionar archivos</button>
+          <button class="btn-camera" onclick="event.stopPropagation(); openCamera()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Usar cámara
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera Modal -->
+      <div id="camera-modal" class="modal hidden">
+        <div class="modal-inner">
+          <div class="modal-head">
+            <h3>Capturar documento</h3>
+            <button onclick="closeCamera()" class="modal-close">✕</button>
+          </div>
+          <video id="camera-video" autoplay playsinline></video>
+          <div class="camera-guide">
+            <div class="guide-frame"></div>
+            <p>Ajusta el documento dentro del marco</p>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-primary" onclick="capturePhoto()">📸 Capturar</button>
+            <button class="btn-secondary" onclick="closeCamera()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Processing Area -->
+      <div id="processing-area" class="processing-area hidden">
+        <div class="proc-header">
+          <h3>Procesando <span id="proc-count">0</span> imagen(es)</h3>
+          <div class="proc-actions">
+            <button class="btn-secondary btn-sm" onclick="downloadAll()">⬇ Descargar todo</button>
+            <button class="btn-secondary btn-sm" onclick="clearAll()">🗑 Limpiar</button>
+          </div>
+        </div>
+
+        <!-- Options bar -->
+        <div class="options-bar">
+          <label class="opt-label">
+            Formato de salida:
+            <select id="output-format">
+              <option value="png">PNG (sin pérdida)</option>
+              <option value="jpeg">JPEG (comprimido)</option>
+              <option value="webp">WebP (moderno)</option>
+            </select>
+          </label>
+          <label class="opt-label">
+            Calidad:
+            <select id="output-quality">
+              <option value="1.0">Original (100%)</option>
+              <option value="0.9" selected>Alta (90%)</option>
+              <option value="0.8">Media (80%)</option>
+              <option value="0.6">Baja (60%)</option>
+            </select>
+          </label>
+          <label class="opt-label opt-check">
+            <input type="checkbox" id="add-padding" checked/>
+            Agregar margen (5px)
+          </label>
+          <label class="opt-label opt-check">
+            <input type="checkbox" id="straighten" checked/>
+            Enderezar documento
+          </label>
+        </div>
+
+        <div id="results-grid" class="results-grid"></div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="how-section">
+      <h2>Cómo funciona</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Sube la imagen</h3>
+          <p>Arrastra tu foto o usa la cámara del dispositivo para capturar el documento.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Detección automática</h3>
+          <p>El algoritmo detecta los bordes del documento mediante análisis de contornos y perspectiva.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Recorte preciso</h3>
+          <p>Se aplica corrección de perspectiva y recorte exacto, enderezando el documento.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Descarga</h3>
+          <p>Descarga el resultado en PNG, JPEG o WebP con la calidad que necesitas.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>DocCrop — Código abierto bajo MIT · <a href="https://github.com/TU_USUARIO/doccrop" target="_blank">Ver en GitHub</a></p>
+  </footer>
+
+  <!-- Hidden canvas for processing -->
+  <canvas id="proc-canvas" style="display:none"></canvas>
+  <canvas id="work-canvas" style="display:none"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
